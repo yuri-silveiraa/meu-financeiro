@@ -12,7 +12,41 @@ import type {
 
 export class PrismaEstatisticasRepository implements IEstatisticasRepository {
   async getReceitasDespesas(userId: number, startDate: Date, endDate: Date, ano: number, mes: number): Promise<ReceitasDespesasSummary> {
-    const [recAgg, despAgg, despNaoPagasAgg] = await Promise.all([
+    const despesasMesWhere = {
+      userId,
+      tipo: 'despesa',
+      OR: [
+        { cartaoId: null, data: { gte: startDate, lte: endDate } },
+        { cartaoId: { not: null }, faturaAno: ano, faturaMes: mes },
+      ],
+    };
+
+    const despesasAteMesWhere = {
+      userId,
+      tipo: 'despesa',
+      OR: [
+        { cartaoId: null, data: { lte: endDate } },
+        {
+          cartaoId: { not: null },
+          OR: [
+            { faturaAno: { lt: ano } },
+            { faturaAno: ano, faturaMes: { lte: mes } },
+          ],
+        },
+      ],
+    };
+
+    const [
+      recAgg,
+      recRecebidasAgg,
+      despAgg,
+      despPagasAgg,
+      contasAgg,
+      recAcumPagasAgg,
+      recAcumTotalAgg,
+      despAcumPagasAgg,
+      despAcumTotalAgg,
+    ] = await Promise.all([
       prisma.transacao.aggregate({
         where: {
           userId,
@@ -24,32 +58,74 @@ export class PrismaEstatisticasRepository implements IEstatisticasRepository {
       prisma.transacao.aggregate({
         where: {
           userId,
-          tipo: 'despesa',
-          OR: [
-            { cartaoId: null, data: { gte: startDate, lte: endDate } },
-            { cartaoId: { not: null }, faturaAno: ano, faturaMes: mes },
-          ],
+          tipo: 'receita',
+          pago: true,
+          data: { gte: startDate, lte: endDate },
+        },
+        _sum: { valor: true },
+      }),
+      prisma.transacao.aggregate({
+        where: despesasMesWhere,
+        _sum: { valor: true },
+      }),
+      prisma.transacao.aggregate({
+        where: {
+          ...despesasMesWhere,
+          pago: true,
+        },
+        _sum: { valor: true },
+      }),
+      prisma.conta.aggregate({
+        where: { userId },
+        _sum: { saldoInicial: true },
+      }),
+      prisma.transacao.aggregate({
+        where: {
+          userId,
+          tipo: 'receita',
+          pago: true,
+          data: { lte: endDate },
         },
         _sum: { valor: true },
       }),
       prisma.transacao.aggregate({
         where: {
           userId,
-          tipo: 'despesa',
-          pago: false,
-          OR: [
-            { cartaoId: null, data: { gte: startDate, lte: endDate } },
-            { cartaoId: { not: null }, faturaAno: ano, faturaMes: mes },
-          ],
+          tipo: 'receita',
+          data: { lte: endDate },
         },
+        _sum: { valor: true },
+      }),
+      prisma.transacao.aggregate({
+        where: {
+          ...despesasAteMesWhere,
+          pago: true,
+        },
+        _sum: { valor: true },
+      }),
+      prisma.transacao.aggregate({
+        where: despesasAteMesWhere,
         _sum: { valor: true },
       }),
     ]);
 
+    const receitasTotal = recAgg._sum.valor ? Number(recAgg._sum.valor) : 0;
+    const receitasRecebidasTotal = recRecebidasAgg._sum.valor ? Number(recRecebidasAgg._sum.valor) : 0;
+    const despesasTotal = despAgg._sum.valor ? Number(despAgg._sum.valor) : 0;
+    const despesasPagasTotal = despPagasAgg._sum.valor ? Number(despPagasAgg._sum.valor) : 0;
+
     return {
-      receitasTotal: recAgg._sum.valor ? Number(recAgg._sum.valor) : 0,
-      despesasTotal: despAgg._sum.valor ? Number(despAgg._sum.valor) : 0,
-      despesasNaoPagasTotal: despNaoPagasAgg._sum.valor ? Number(despNaoPagasAgg._sum.valor) : 0,
+      receitasTotal,
+      receitasRecebidasTotal,
+      receitasAReceberTotal: Math.max(0, receitasTotal - receitasRecebidasTotal),
+      despesasTotal,
+      despesasPagasTotal,
+      despesasNaoPagasTotal: Math.max(0, despesasTotal - despesasPagasTotal),
+      saldoInicialContas: contasAgg._sum.saldoInicial ? Number(contasAgg._sum.saldoInicial) : 0,
+      receitasAcumuladasPagas: recAcumPagasAgg._sum.valor ? Number(recAcumPagasAgg._sum.valor) : 0,
+      receitasAcumuladasTotal: recAcumTotalAgg._sum.valor ? Number(recAcumTotalAgg._sum.valor) : 0,
+      despesasAcumuladasPagas: despAcumPagasAgg._sum.valor ? Number(despAcumPagasAgg._sum.valor) : 0,
+      despesasAcumuladasTotal: despAcumTotalAgg._sum.valor ? Number(despAcumTotalAgg._sum.valor) : 0,
     };
   }
 

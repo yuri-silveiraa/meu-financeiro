@@ -24,11 +24,27 @@ export class EstatisticaMapper {
   }): EstatisticasMensaisResponseDTO {
     const { summary, porCategoria, porPagamento, faturasMes, cartoesLimites, projecaoFaturasRows } = params;
 
-    const receitas = Math.round(summary.receitasTotal * 100) / 100;
-    const despesas = Math.round(summary.despesasTotal * 100) / 100;
-    const despesasNaoPagas = Math.round(summary.despesasNaoPagasTotal * 100) / 100;
-    const saldo = Math.round((receitas - despesas) * 100) / 100;
-    const saldoProjetado = Math.round((receitas - despesas - despesasNaoPagas) * 100) / 100;
+    const round2 = (v: number) => Math.round(v * 100) / 100;
+
+    const receitas = round2(summary.receitasTotal);
+    const receitasRecebidas = round2(summary.receitasRecebidasTotal);
+    const receitasAReceber = round2(summary.receitasAReceberTotal);
+    const despesas = round2(summary.despesasTotal);
+    const despesasPagas = round2(summary.despesasPagasTotal);
+    const despesasNaoPagas = round2(summary.despesasNaoPagasTotal);
+
+    // Saldo Atual (acumulado até o mês selecionado): saldo inicial das contas + receitas recebidas (pago=true) - despesas pagas (pago=true)
+    const saldoAtual = round2(
+      summary.saldoInicialContas + summary.receitasAcumuladasPagas - summary.despesasAcumuladasPagas
+    );
+
+    // Saldo Projetado (acumulado até o mês selecionado): saldo inicial das contas + todas as receitas - todas as despesas
+    const saldoProjetado = round2(
+      summary.saldoInicialContas + summary.receitasAcumuladasTotal - summary.despesasAcumuladasTotal
+    );
+
+    const saldoMes = round2(receitas - despesas);
+    const saldo = saldoAtual;
 
     // Limites dos cartões
     const limiteTotalGeral = cartoesLimites.reduce((sum, c) => sum + c.limite, 0);
@@ -78,10 +94,15 @@ export class EstatisticaMapper {
 
     return {
       receitas,
+      receitasRecebidas,
+      receitasAReceber,
       despesas,
-      saldo,
-      saldoProjetado,
+      despesasPagas,
       despesasNaoPagas,
+      saldo,
+      saldoAtual,
+      saldoProjetado,
+      saldoMes,
       porCategoria,
       porPagamento,
       faturasMes: {

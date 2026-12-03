@@ -41,10 +41,15 @@ export interface CartaoInfoDTO {
 
 export interface EstatisticasMensaisResponseDTO {
   receitas: number;
+  receitasRecebidas: number;
+  receitasAReceber: number;
   despesas: number;
-  saldo: number;
-  saldoProjetado: number;
+  despesasPagas: number;
   despesasNaoPagas: number;
+  saldo: number;
+  saldoAtual: number;
+  saldoProjetado: number;
+  saldoMes: number;
   porCategoria: CategoriaEstatisticaDTO[];
   porPagamento: PagamentoEstatisticaDTO[];
   faturasMes: FaturasMesEstatisticaDTO;
