@@ -4,7 +4,7 @@ import { AppError } from '../errors/AppError.js';
 
 export class PrivacyService implements IPrivacyService {
   async exportMyData(userId: number): Promise<any> {
-    const [user, transacoes, categorias, contas, cartoes, metas, gastosFixos] = await Promise.all([
+    const [user, transacoes, categorias, contas, cartoes, gastosFixos] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
         select: {
@@ -12,7 +12,6 @@ export class PrivacyService implements IPrivacyService {
           email: true,
           name: true,
           avatarUrl: true,
-          whatsappNumber: true,
           createdAt: true,
           consentAcceptedAt: true,
         },
@@ -30,9 +29,6 @@ export class PrivacyService implements IPrivacyService {
       prisma.cartao.findMany({
         where: { userId },
       }),
-      prisma.meta.findMany({
-        where: { userId },
-      }),
       prisma.gastoFixo.findMany({
         where: { userId },
       }),
@@ -45,7 +41,6 @@ export class PrivacyService implements IPrivacyService {
       categorias,
       contas,
       cartoes,
-      metas,
       gastosFixos,
     };
   }

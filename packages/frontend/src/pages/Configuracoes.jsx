@@ -105,7 +105,7 @@ function Configuracoes() {
    const handleDeleteCategoria = async (categoria) => {
      Modal.confirm({
        title: `Excluir categoria "${categoria.nome}"?`,
-       content: 'Transações, metas e gastos fixos ligados a ela ficarão sem categoria.',
+       content: 'Transações e gastos fixos ligados a ela ficarão sem categoria.',
        okText: 'Excluir',
        okType: 'danger',
        cancelText: 'Cancelar',
@@ -219,7 +219,7 @@ function Configuracoes() {
    const handleDeleteAccount = () => {
      Modal.confirm({
        title: '⚠️ Excluir conta permanentemente?',
-       content: 'Esta ação é IRREVERSÍVEL. Todos os seus dados (transações, categorias, contas, cartões, metas e gastos fixos) serão excluídos permanentemente.',
+       content: 'Esta ação é IRREVERSÍVEL. Todos os seus dados (transações, categorias, contas, cartões e gastos fixos) serão excluídos permanentemente.',
        okText: 'Sim, excluir tudo',
        okType: 'danger',
        cancelText: 'Cancelar',

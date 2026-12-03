@@ -27,9 +27,8 @@ export default function PoliticaPrivacidade() {
           <p>Ao utilizar o Meu Financeiro, coletamos os seguintes dados pessoais:</p>
           <ul style={{ paddingLeft: 20 }}>
             <li><strong>Dados de identificação:</strong> nome, e-mail e foto de perfil (obtidos via Google OAuth).</li>
-            <li><strong>Dados financeiros:</strong> transações, categorias, contas bancárias, cartões de crédito, metas e gastos fixos que você cadastrar voluntariamente.</li>
+            <li><strong>Dados financeiros:</strong> transações, categorias, contas bancárias, cartões de crédito e gastos fixos que você cadastrar voluntariamente.</li>
             <li><strong>Dados de uso:</strong> data de criação da conta, data de aceite dos termos e endereço IP no momento do consentimento.</li>
-            <li><strong>Dados de comunicação:</strong> número de WhatsApp, caso você opte por vincular o bot.</li>
           </ul>
 
           <h2 style={{ fontSize: 18, color: '#f8fafc', marginTop: 24, marginBottom: 12 }}>2. Finalidade do Tratamento</h2>
@@ -37,7 +36,6 @@ export default function PoliticaPrivacidade() {
           <ul style={{ paddingLeft: 20 }}>
             <li>Autenticação e identificação do usuário.</li>
             <li>Funcionamento das funcionalidades do aplicativo (controle financeiro).</li>
-            <li>Envio de notificações e alertas via WhatsApp (quando autorizado).</li>
             <li>Melhoria do serviço e correção de erros.</li>
           </ul>
 

@@ -9,23 +9,19 @@ datasource db {
 }
 
 model User {
-  id             Int       @id @default(autoincrement())
-  googleId       String    @unique @map("google_id")
-  email          String    @unique
-  name           String?
-  avatarUrl          String?   @map("avatar_url")
-  whatsappNumber     String?   @unique @map("whatsapp_number")
-  phoneVerified      Boolean?  @default(false) @map("phone_verified")
-  phoneVerifiedAt    DateTime? @map("phone_verified_at") @db.Timestamptz
-  consentAcceptedAt  DateTime? @map("consent_accepted_at") @db.Timestamptz
-  consentIp          String?   @map("consent_ip")
-  createdAt          DateTime? @default(now()) @map("created_at") @db.Timestamptz
+  id                Int       @id @default(autoincrement())
+  googleId          String    @unique @map("google_id")
+  email             String    @unique
+  name              String?
+  avatarUrl         String?   @map("avatar_url")
+  consentAcceptedAt DateTime? @map("consent_accepted_at") @db.Timestamptz
+  consentIp         String?   @map("consent_ip")
+  createdAt         DateTime? @default(now()) @map("created_at") @db.Timestamptz
 
   contas      Conta[]
   categorias  Categoria[]
   cartoes     Cartao[]
   transacoes  Transacao[]
-  metas       Meta[]
   gastosFixos GastoFixo[]
 
   @@map("users")
@@ -57,7 +53,6 @@ model Categoria {
 
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   transacoes  Transacao[]
-  metas       Meta[]
   gastosFixos GastoFixo[]
 
   @@index([userId], map: "idx_categorias_user_id")
@@ -118,22 +113,6 @@ model Transacao {
   @@index([cartaoId, faturaAno, faturaMes], map: "idx_transacoes_fatura")
   @@index([compraGrupoId], map: "idx_transacoes_compra_grupo_id")
   @@map("transacoes")
-}
-
-model Meta {
-  id          Int       @id @default(autoincrement())
-  userId      Int       @map("user_id")
-  nome        String
-  valorMeta   Decimal   @map("valor_meta") @db.Decimal(12, 2)
-  valorAtual  Decimal?  @default(0) @map("valor_atual") @db.Decimal(12, 2)
-  prazo       DateTime? @db.Date
-  categoriaId Int?      @map("categoria_id")
-
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  categoria Categoria? @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
-
-  @@index([userId], map: "idx_metas_user_id")
-  @@map("metas")
 }
 
 model GastoFixo {

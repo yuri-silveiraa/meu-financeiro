@@ -9,6 +9,10 @@ test.describe('Navigation', () => {
     await page.click('text=Transações');
     await expect(page).toHaveURL('/transacoes');
 
+    // Navigate to Cartões
+    await page.click('text=Cartões');
+    await expect(page).toHaveURL('/cartoes');
+
     // Navigate to Fixos
     await page.click('text=Fixos');
     await expect(page).toHaveURL('/gastosfixos');
@@ -17,12 +21,8 @@ test.describe('Navigation', () => {
     await page.click('text=Relatórios');
     await expect(page).toHaveURL('/relatorios');
 
-    // Navigate to Metas
-    await page.click('text=Metas');
-    await expect(page).toHaveURL('/metas');
-
-    // Navigate to Configurações
-    await page.click('text=Configurações');
+    // Navigate to Ajustes
+    await page.click('text=Ajustes');
     await expect(page).toHaveURL('/configuracoes');
   });
 

@@ -23,7 +23,6 @@ services:
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-}
       - JWT_SECRET=${JWT_SECRET:-dev-secret-local-mudar-em-producao}
       - FRONTEND_URL=http://localhost:8080
-      - BOT_API_KEY=dev-bot-secret-key
       - PORT=3001
     depends_on:
       db:

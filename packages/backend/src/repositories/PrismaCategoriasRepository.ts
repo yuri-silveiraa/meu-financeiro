@@ -48,10 +48,6 @@ export class PrismaCategoriasRepository implements ICategoriasRepository {
         where: { categoriaId: id, userId },
         data: { categoriaId: null },
       }),
-      prisma.meta.updateMany({
-        where: { categoriaId: id, userId },
-        data: { categoriaId: null },
-      }),
       prisma.gastoFixo.updateMany({
         where: { categoriaId: id, userId },
         data: { categoriaId: null },

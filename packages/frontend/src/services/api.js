@@ -63,11 +63,6 @@ export const api = {
   updateConta: (id, data) => request(`/api/contas/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteConta: (id) => request(`/api/contas/${id}`, { method: 'DELETE' }),
 
-  // Metas
-  getMetas: () => request('/api/metas'),
-  addMeta: (data) => request('/api/metas', { method: 'POST', body: JSON.stringify(data) }),
-  updateMeta: (id, data) => request(`/api/metas/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-
   // Gastos Fixos
   getGastosFixos: () => request('/api/gastos-fixos'),
   addGastoFixo: (data) => request('/api/gastos-fixos', { method: 'POST', body: JSON.stringify(data) }),
@@ -92,10 +87,6 @@ export const api = {
   pagarFatura: (cartaoId, ano, mes, data = {}) =>
     request(`/api/cartoes/${cartaoId}/faturas/${ano}/${mes}/pagar`, { method: 'POST', body: JSON.stringify(data) }),
   deleteTransacaoComModo: (id, mode = 'single') => request(`/api/transacoes/${id}?mode=${mode}`, { method: 'DELETE' }),
-
-  // WhatsApp Bot
-  gerarCodigoVinculacao: (phoneNumber) =>
-    request('/api/whatsapp/vincular', { method: 'POST', body: JSON.stringify({ phoneNumber }) }),
 
   // Privacidade / LGPD
   exportMyData: () => request('/api/privacy/my-data'),

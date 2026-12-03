@@ -26,14 +26,13 @@ services:
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-}
       - JWT_SECRET=${JWT_SECRET}
-      - BOT_API_KEY=${BOT_API_KEY}
       - FRONTEND_URL=https://${DOMAIN_NAME}
       - NODE_ENV=production
       - PORT=3001
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=web"
-      - "traefik.http.routers.financeiro-back.rule=Host(`${DOMAIN_NAME}`) && (PathPrefix(`/api`) || PathPrefix(`/auth`) || PathPrefix(`/bot`))"
+      - "traefik.http.routers.financeiro-back.rule=Host(`${DOMAIN_NAME}`) && (PathPrefix(`/api`) || PathPrefix(`/auth`))"
       - "traefik.http.routers.financeiro-back.entrypoints=websecure"
       - "traefik.http.routers.financeiro-back.tls.certresolver=letsencrypt"
       - "traefik.http.services.financeiro-back.loadbalancer.server.port=3001"

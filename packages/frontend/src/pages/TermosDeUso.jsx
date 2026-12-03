@@ -27,7 +27,7 @@ export default function TermosDeUso() {
           <p>Ao acessar e utilizar o aplicativo <strong>Meu Financeiro</strong>, você concorda com estes Termos de Uso. Caso não concorde com alguma condição, não utilize o serviço.</p>
 
           <h2 style={{ fontSize: 18, color: '#f8fafc', marginTop: 24, marginBottom: 12 }}>2. Descrição do Serviço</h2>
-          <p>O Meu Financeiro é uma plataforma de gestão financeira pessoal que permite o controle de receitas, despesas, cartões de crédito, metas e gastos fixos. O serviço é fornecido "como está" para uso pessoal.</p>
+          <p>O Meu Financeiro é uma plataforma de gestão financeira pessoal que permite o controle de receitas, despesas, cartões de crédito e gastos fixos. O serviço é fornecido "como está" para uso pessoal.</p>
 
           <h2 style={{ fontSize: 18, color: '#f8fafc', marginTop: 24, marginBottom: 12 }}>3. Cadastro e Conta</h2>
           <p>O acesso ao serviço é realizado exclusivamente via autenticação Google. Ao realizar login, você autoriza o acesso ao seu nome, e-mail e foto de perfil do Google. Você é responsável por manter a segurança da sua conta Google.</p>

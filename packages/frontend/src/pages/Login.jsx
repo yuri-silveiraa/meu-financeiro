@@ -121,7 +121,7 @@ export default function Login() {
           lineHeight: 1.5,
           marginBottom: 24
         }}>
-          Gerencie suas finanças, faturas de cartão e metas de forma moderna e inteligente.
+          Gerencie suas finanças, faturas de cartão e relatórios de forma moderna e inteligente.
         </p>
 
         {errorMessage && (
@@ -214,7 +214,7 @@ export default function Login() {
         }}>
           <span>✦ Cartões & Faturas</span>
           <span>✦ Previsibilidade</span>
-          <span>✦ WhatsApp Bot</span>
+          <span>✦ Relatórios</span>
         </div>
       </div>
     </div>
