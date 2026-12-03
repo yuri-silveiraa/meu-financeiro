@@ -64,6 +64,14 @@
   border-left: 4px solid #f59e0b;
 }
 
+.stat-card.receber {
+  border-left: 4px solid #10b981;
+}
+
+.stat-card.pendente {
+  border-left: 4px solid #f59e0b;
+}
+
 .finance-summary.stats-grid .stat-card {
   min-height: 86px;
   justify-content: space-between;
@@ -119,6 +127,7 @@
   color: var(--text-primary);
   line-height: 1.15;
   letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-value.positive {

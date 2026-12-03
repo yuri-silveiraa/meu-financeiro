@@ -1,7 +1,189 @@
-.dashboard-filters {
+/* ===== Dashboard Container & Topbar ===== */
+.dashboard-container {
+  max-width: 1320px;
+  margin: 0 auto;
   display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dashboard-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.dashboard-month-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-today-pill {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-today-pill:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+
+.dashboard-quick-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px var(--primary-glow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.dashboard-quick-add:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--primary-glow);
+}
+
+/* ===== Tier 1: Hero Balance Cards ===== */
+.dashboard-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hero-card {
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-saldo-atual {
+  border-left: 4px solid #3b82f6;
+  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(59, 130, 246, 0.06) 100%);
+}
+
+.hero-saldo-projetado {
+  border-left: 4px solid #818cf8;
+  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(129, 140, 248, 0.06) 100%);
+}
+
+.hero-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-badge {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.hero-badge.realized {
+  background: rgba(59, 130, 246, 0.14);
+  color: #3b82f6;
+}
+
+.hero-badge.projected {
+  background: rgba(129, 140, 248, 0.16);
+  color: #818cf8;
+}
+
+.hero-value {
+  font-size: 28px !important;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+/* ===== Tier 2: Monthly Cash Flow + Pending KPIs (4 cols on PC, 2 on Mobile) ===== */
+.dashboard-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kpi-clickable {
+  cursor: pointer;
+}
+
+.kpi-clickable:hover {
+  border-color: var(--border-hover);
+}
+
+/* ===== Tier 3: Credit Cards Summary Strip ===== */
+.dashboard-cards-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.limit-percent-badge {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.limit-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.limit-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+/* ===== Charts & Cards ===== */
+.dashboard-section-card {
+  margin-top: 0;
+}
+
+.dashboard-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dashboard-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-card-subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
 .dashboard-charts {
@@ -10,13 +192,100 @@
   gap: 16px;
 }
 
+.category-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 8px;
+}
+
+.category-legend-row:last-child {
+  border-bottom: none;
+}
+
+.category-legend-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+.category-legend-name span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.category-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.category-legend-values {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.category-legend-pct {
+  color: var(--text-muted);
+  font-size: 12px;
+  min-width: 32px;
+  text-align: right;
+}
+
+.category-legend-amount {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ===== Relatórios AI Teaser Banner ===== */
+.ai-teaser-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(139, 92, 246, 0.08) 100%);
+  flex-wrap: wrap;
+}
+
+.ai-teaser-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #818cf8;
+  background: rgba(129, 140, 248, 0.14);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.dashboard-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
 
 .chart-container {
   width: 100%;
   height: 300px;
   margin: 20px 0;
 }
-
 
 /* ===== Dashboard navigation ===== */
 .dashboard-nav {
@@ -53,3 +322,48 @@
   transform: scale(0.92);
 }
 
+/* ===== Responsive Breakpoints ===== */
+@media (max-width: 1100px) {
+  .dashboard-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-container {
+    gap: 12px;
+  }
+
+  .dashboard-topbar {
+    justify-content: center;
+  }
+
+  .dashboard-quick-add {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dashboard-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .hero-card {
+    padding: 14px 16px;
+  }
+
+  .hero-value {
+    font-size: 24px !important;
+  }
+
+  .dashboard-kpi-grid,
+  .dashboard-cards-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard-charts {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

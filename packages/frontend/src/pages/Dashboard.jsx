@@ -2,9 +2,20 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   PieChart, Pie, Cell, ResponsiveContainer,
-  BarChart, Bar, XAxis, YAxis, Tooltip, Legend
+  BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid
 } from 'recharts';
-import { CreditCardOutlined, RightOutlined, CalendarOutlined } from '@ant-design/icons';
+import {
+  CreditCardOutlined,
+  RightOutlined,
+  CalendarOutlined,
+  PlusOutlined,
+  WalletOutlined,
+  ThunderboltOutlined,
+  ClockCircleOutlined,
+  ArrowUpOutlined,
+  ArrowDownOutlined,
+  CheckCircleOutlined,
+} from '@ant-design/icons';
 import { formatCurrency } from '../utils/currency';
 import { getMonthName } from '../utils/date';
 import { api } from '../services/api';
@@ -14,6 +25,19 @@ import { DashboardSkeleton } from '../components/Skeleton';
 
 const COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#6b7280'];
 
+const PAGAMENTO_LABELS = {
+  pix: 'Pix',
+  credito: 'Crédito',
+  debito: 'Débito',
+  dinheiro: 'Dinheiro',
+  boleto: 'Boleto',
+};
+
+function formatPagamentoLabel(tipo) {
+  if (!tipo) return 'Outros';
+  return PAGAMENTO_LABELS[tipo.toLowerCase()] || tipo;
+}
+
 function Dashboard() {
   const navigate = useNavigate();
   const { isDark } = useTheme();
@@ -22,18 +46,29 @@ function Dashboard() {
     backgroundColor: isDark ? '#131f38' : '#ffffff',
     borderColor: isDark ? '#1e2f52' : '#e2e8f0',
     color: isDark ? '#f8fafc' : '#0f172a',
-    borderRadius: 8,
-    boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+    borderRadius: 10,
+    boxShadow: '0 8px 24px rgba(0,0,0,0.22)',
+    fontSize: 13,
   };
 
   const axisStroke = isDark ? '#94a3b8' : '#64748b';
+  const gridStroke = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.14)';
+
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  const currentYear = now.getFullYear();
 
   const [estatisticas, setEstatisticas] = useState({
     receitas: 0,
+    receitasRecebidas: 0,
+    receitasAReceber: 0,
     despesas: 0,
-    saldo: 0,
-    saldoProjetado: 0,
+    despesasPagas: 0,
     despesasNaoPagas: 0,
+    saldo: 0,
+    saldoAtual: 0,
+    saldoProjetado: 0,
+    saldoMes: 0,
     porCategoria: [],
     porPagamento: [],
     faturasMes: { total: 0, totalPagas: 0, totalAbertas: 0, qtd: 0, todasPagas: false },
@@ -42,10 +77,12 @@ function Dashboard() {
     cartoesInfo: []
   });
   const [previsoes, setPrevisoes] = useState([]);
-  const [mes, setMes] = useState(new Date().getMonth() + 1);
-  const [ano, setAno] = useState(new Date().getFullYear());
+  const [mes, setMes] = useState(currentMonth);
+  const [ano, setAno] = useState(currentYear);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const isCurrentMonth = mes === currentMonth && ano === currentYear;
 
   useEffect(() => {
     loadEstatisticas();
@@ -60,6 +97,10 @@ function Dashboard() {
         setEstatisticas((prev) => ({
           ...prev,
           ...data,
+          saldoAtual: data.saldoAtual ?? data.saldo ?? 0,
+          receitasRecebidas: data.receitasRecebidas ?? 0,
+          receitasAReceber: data.receitasAReceber ?? 0,
+          despesasPagas: data.despesasPagas ?? 0,
           porCategoria: Array.isArray(data.porCategoria) ? data.porCategoria : [],
           porPagamento: Array.isArray(data.porPagamento) ? data.porPagamento : [],
           projecaoFaturas: Array.isArray(data.projecaoFaturas) ? data.projecaoFaturas : [],
@@ -102,167 +143,285 @@ function Dashboard() {
     }
   };
 
+  const irParaMesAtual = () => {
+    setMes(currentMonth);
+    setAno(currentYear);
+  };
+
   const porCategoria = Array.isArray(estatisticas?.porCategoria) ? estatisticas.porCategoria : [];
   const porPagamento = Array.isArray(estatisticas?.porPagamento) ? estatisticas.porPagamento : [];
   const projecaoFaturas = Array.isArray(estatisticas?.projecaoFaturas) ? estatisticas.projecaoFaturas : [];
   const cartoesInfo = Array.isArray(estatisticas?.cartoesInfo) ? estatisticas.cartoesInfo : [];
   const previsoesList = Array.isArray(previsoes) ? previsoes : [];
 
+  const totalCategorias = porCategoria.reduce((sum, c) => sum + parseFloat(c.total || 0), 0);
+  const deltaProjetado = Math.round(((estatisticas.saldoProjetado || 0) - (estatisticas.saldoAtual || 0)) * 100) / 100;
+  const percentualLimite = estatisticas.limitesCartoes?.percentualUsado || 0;
+  const limitBarColor = percentualLimite >= 85 ? '#ef4444' : percentualLimite >= 60 ? '#f59e0b' : '#22c55e';
+
   if (loading) {
     return (
-      <div>
+      <div className="dashboard-container">
         <DashboardSkeleton />
       </div>
     );
   }
 
   return (
-    <div>
+    <div className="dashboard-container">
       {error && <div className="alert-error" style={{ marginBottom: 16 }}>{error}</div>}
 
-      <div className="transacoes-month-nav">
-        <button
-          type="button"
-          className="nav-arrow"
-          onClick={irParaMesAnterior}
-          aria-label="Mês anterior"
-          title="Mês anterior"
-        >
-          ‹
-        </button>
+      {/* Barra superior: Navegação de Mês + Ação Rápida */}
+      <div className="dashboard-topbar">
+        <div className="dashboard-month-controls">
+          <button
+            type="button"
+            className="nav-arrow"
+            onClick={irParaMesAnterior}
+            aria-label="Mês anterior"
+            title="Mês anterior"
+          >
+            ‹
+          </button>
 
-        <div className="month-display-pill" title={`Mês selecionado: ${getMonthName(mes - 1)} de ${ano}`}>
-          <CalendarOutlined style={{ marginRight: 6, fontSize: 14, opacity: 0.8 }} />
-          <span className="month-text">{getMonthName(mes - 1)} / {ano}</span>
+          <div className="month-display-pill" title={`Mês selecionado: ${getMonthName(mes - 1)} de ${ano}`}>
+            <CalendarOutlined style={{ marginRight: 6, fontSize: 14, opacity: 0.85 }} />
+            <span className="month-text">{getMonthName(mes - 1)} / {ano}</span>
+          </div>
+
+          <button
+            type="button"
+            className="nav-arrow"
+            onClick={irParaProximoMes}
+            aria-label="Próximo mês"
+            title="Próximo mês"
+          >
+            ›
+          </button>
+
+          {!isCurrentMonth && (
+            <button
+              type="button"
+              className="btn-today-pill"
+              onClick={irParaMesAtual}
+              title="Voltar para o mês atual"
+            >
+              Hoje
+            </button>
+          )}
         </div>
 
         <button
           type="button"
-          className="nav-arrow"
-          onClick={irParaProximoMes}
-          aria-label="Próximo mês"
-          title="Próximo mês"
+          className="btn-primary dashboard-quick-add"
+          onClick={() => navigate('/transacoes', { state: { openCreateModal: true } })}
         >
-          ›
+          <PlusOutlined /> Nova Transação
         </button>
       </div>
 
-      <div className="stats-grid">
-        <div className="stat-card receita">
+      {/* Tier 1: Saldos Acumulados (Hero Cards) */}
+      <div className="dashboard-hero-grid">
+        <div className="stat-card hero-card hero-saldo-atual">
           <div className="stat-header">
-            <span className="stat-label">Receitas do mês</span>
-            <span className="stat-indicator positive">↑</span>
+            <div className="hero-title-group">
+              <span className="stat-label">Saldo Atual</span>
+              <span className="hero-badge realized">Acumulado</span>
+            </div>
+            <span className="stat-indicator saldo">
+              <WalletOutlined />
+            </span>
           </div>
-          <div className="stat-value positive">{formatCurrency(estatisticas.receitas)}</div>
-        </div>
-        <div className="stat-card despesa">
-          <div className="stat-header">
-            <span className="stat-label">Despesas do mês</span>
-            <span className="stat-indicator negative">↓</span>
+          <div className={`stat-value hero-value ${estatisticas.saldoAtual >= 0 ? 'positive' : 'negative'}`}>
+            {formatCurrency(estatisticas.saldoAtual)}
           </div>
-          <div className="stat-value negative">{formatCurrency(estatisticas.despesas)}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-header">
-            <span className="stat-label">Despesas Não Pagas</span>
-            <span className="stat-indicator neutral" style={{ background: 'rgba(245, 158, 11, 0.16)', color: '#f59e0b' }}>⏳</span>
-          </div>
-          <div className="stat-value" style={{ color: '#f59e0b' }}>{formatCurrency(estatisticas.despesasNaoPagas)}</div>
-        </div>
-        <div className="stat-card saldo">
-          <div className="stat-header">
-            <span className="stat-label">Saldo Projetado</span>
-            <span className="stat-indicator saldo">⚡</span>
-          </div>
-          <div className={`stat-value ${estatisticas.saldoProjetado >= 0 ? 'positive' : 'negative'}`}>
-            {formatCurrency(estatisticas.saldoProjetado)}
+          <div className="stat-note">
+            Saldo inicial + recebido − pago até {getMonthName(mes - 1)}/{ano}
           </div>
         </div>
 
-        {/* Card Faturas do Mês */}
+        <div className="stat-card hero-card hero-saldo-projetado">
+          <div className="stat-header">
+            <div className="hero-title-group">
+              <span className="stat-label">Saldo Projetado</span>
+              <span className="hero-badge projected">Com pendentes</span>
+            </div>
+            <span className="stat-indicator neutral" style={{ background: 'rgba(99, 102, 241, 0.16)', color: '#818cf8' }}>
+              <ThunderboltOutlined />
+            </span>
+          </div>
+          <div className={`stat-value hero-value ${estatisticas.saldoProjetado >= 0 ? 'positive' : 'negative'}`}>
+            {formatCurrency(estatisticas.saldoProjetado)}
+          </div>
+          <div className="stat-note">
+            {deltaProjetado === 0 ? (
+              <span>Sem pendências impactando o saldo até {getMonthName(mes - 1)}</span>
+            ) : (
+              <span>
+                Diferença pendente:{' '}
+                <strong style={{ color: deltaProjetado > 0 ? '#16a34a' : '#ef4444' }}>
+                  {deltaProjetado > 0 ? '+' : ''}{formatCurrency(deltaProjetado)}
+                </strong>
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Tier 2: Fluxo do Mês + Pendências (4 colunas no PC, 2 no Mobile) */}
+      <div className="dashboard-kpi-grid">
+        <div className="stat-card receita">
+          <div className="stat-header">
+            <span className="stat-label">Receitas do Mês</span>
+            <span className="stat-indicator positive"><ArrowUpOutlined /></span>
+          </div>
+          <div className="stat-value positive">{formatCurrency(estatisticas.receitas)}</div>
+          <div className="stat-note">
+            Recebido: {formatCurrency(estatisticas.receitasRecebidas)}
+          </div>
+        </div>
+
+        <div className="stat-card despesa">
+          <div className="stat-header">
+            <span className="stat-label">Despesas do Mês</span>
+            <span className="stat-indicator negative"><ArrowDownOutlined /></span>
+          </div>
+          <div className="stat-value negative">{formatCurrency(estatisticas.despesas)}</div>
+          <div className="stat-note">
+            Pago: {formatCurrency(estatisticas.despesasPagas)}
+          </div>
+        </div>
+
         <div
-          className="stat-card"
+          className="stat-card receber kpi-clickable"
+          onClick={() => navigate('/transacoes')}
+          title="Ver receitas a receber em Transações"
+        >
+          <div className="stat-header">
+            <span className="stat-label">Receitas a Receber</span>
+            <span className="stat-indicator" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
+              {estatisticas.receitasAReceber > 0 ? <ClockCircleOutlined /> : <CheckCircleOutlined />}
+            </span>
+          </div>
+          <div className="stat-value" style={{ color: '#10b981' }}>
+            {formatCurrency(estatisticas.receitasAReceber)}
+          </div>
+          <div className="stat-note">
+            {estatisticas.receitasAReceber > 0 ? 'Aguardando recebimento' : 'Tudo recebido no mês'}
+          </div>
+        </div>
+
+        <div
+          className="stat-card pendente kpi-clickable"
+          onClick={() => navigate('/transacoes')}
+          title="Ver despesas em aberto em Transações"
+        >
+          <div className="stat-header">
+            <span className="stat-label">Despesas Não Pagas</span>
+            <span className="stat-indicator" style={{ background: 'rgba(245, 158, 11, 0.16)', color: '#f59e0b' }}>
+              {estatisticas.despesasNaoPagas > 0 ? <ClockCircleOutlined /> : <CheckCircleOutlined />}
+            </span>
+          </div>
+          <div className="stat-value" style={{ color: '#f59e0b' }}>
+            {formatCurrency(estatisticas.despesasNaoPagas)}
+          </div>
+          <div className="stat-note">
+            {estatisticas.despesasNaoPagas > 0 ? 'Em aberto neste mês' : 'Tudo pago no mês'}
+          </div>
+        </div>
+      </div>
+
+      {/* Tier 3: Cartões de Crédito (Faturas + Limite com barra de uso) */}
+      <div className="dashboard-cards-strip">
+        <div
+          className="stat-card kpi-clickable"
           onClick={() => navigate('/cartoes')}
-          style={{ cursor: 'pointer', position: 'relative' }}
           title="Clique para gerenciar cartões e faturas"
         >
           <div className="stat-header">
             <span className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <CreditCardOutlined style={{ color: '#818cf8' }} /> Faturas
+              <CreditCardOutlined style={{ color: '#818cf8' }} /> Faturas do Mês
             </span>
             <RightOutlined style={{ fontSize: 11, color: 'var(--text-muted)' }} />
           </div>
           <div className="stat-value" style={{ color: '#818cf8' }}>
             {formatCurrency(estatisticas.faturasMes?.total || 0)}
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div className="stat-note">
             {estatisticas.faturasMes?.qtd === 0 ? (
-              <span style={{ color: 'var(--text-muted)' }}>Sem faturas</span>
+              <span>Sem faturas lançadas</span>
             ) : estatisticas.faturasMes?.todasPagas ? (
-              <span style={{ color: '#10b981', fontWeight: 500 }}>✓ Pagas</span>
+              <span style={{ color: '#10b981', fontWeight: 600 }}>✓ Todas pagas</span>
             ) : (
-              <span style={{ color: '#ef4444', fontWeight: 500 }}>
-                {formatCurrency(estatisticas.faturasMes?.totalAbertas || 0)} aberta
+              <span style={{ color: '#ef4444', fontWeight: 600 }}>
+                {formatCurrency(estatisticas.faturasMes?.totalAbertas || 0)} em aberto
               </span>
             )}
           </div>
         </div>
 
-        {/* Card Limite dos Cartões */}
         <div
-          className="stat-card"
+          className="stat-card kpi-clickable"
           onClick={() => navigate('/cartoes')}
-          style={{ cursor: 'pointer', position: 'relative' }}
           title="Clique para ver limites e faturas"
         >
           <div className="stat-header">
             <span className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <CreditCardOutlined style={{ color: '#38bdf8' }} /> Limite Livre
             </span>
-            <RightOutlined style={{ fontSize: 11, color: 'var(--text-muted)' }} />
+            <span className="limit-percent-badge" style={{ color: limitBarColor }}>
+              {percentualLimite}% usado
+            </span>
           </div>
           <div className="stat-value positive">
             {formatCurrency(estatisticas.limitesCartoes?.limiteDisponivel || 0)}
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div className="limit-progress-track" aria-label={`${percentualLimite}% do limite comprometido`}>
+            <div
+              className="limit-progress-fill"
+              style={{ width: `${Math.min(100, percentualLimite)}%`, background: limitBarColor }}
+            />
+          </div>
+          <div className="stat-note">
             de {formatCurrency(estatisticas.limitesCartoes?.limiteTotal || 0)} total
           </div>
         </div>
       </div>
 
       {/* Gráfico de Projeção de Faturas Futuras */}
-      <div className="card" style={{ marginTop: 12 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
+      <div className="card dashboard-section-card">
+        <div className="dashboard-card-header">
           <div>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 className="dashboard-card-title">
               <CreditCardOutlined style={{ color: '#6366f1' }} />
-              Projeção de Faturas dos Cartões (Próximos 6 Meses)
+              Projeção de Faturas (Próximos 6 Meses)
             </h3>
-            <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-secondary)' }}>
-              Valores já comprometidos por compras parceladas e gastos fixos em cada fatura
+            <p className="dashboard-card-subtitle">
+              Valores comprometidos por compras parceladas e gastos fixos em cada fatura
             </p>
           </div>
           <button
             type="button"
             className="btn-secondary"
             onClick={() => navigate('/cartoes')}
-            style={{ fontSize: 12, padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            style={{ fontSize: 12, padding: '6px 12px', display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
-            Ver Detalhes dos Cartões <RightOutlined style={{ fontSize: 10 }} />
+            Ver Cartões <RightOutlined style={{ fontSize: 10 }} />
           </button>
         </div>
 
-        {estatisticas.projecaoFaturas?.some((p) => p.total > 0) ? (
+        {projecaoFaturas.some((p) => p.total > 0) ? (
           <ResponsiveContainer width="100%" height={260}>
             <BarChart
-              data={estatisticas.projecaoFaturas}
-              margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+              data={projecaoFaturas}
+              margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
             >
+              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
               <XAxis dataKey="label" stroke={axisStroke} tick={{ fontSize: 11 }} />
               <YAxis
                 tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
                 stroke={axisStroke}
-                width={36}
+                width={42}
                 tick={{ fontSize: 11 }}
               />
               <Tooltip formatter={(value, name) => [formatCurrency(value), name]} contentStyle={tooltipStyle} />
@@ -275,7 +434,7 @@ function Dashboard() {
                     name={cartao.nome}
                     stackId="faturas"
                     fill={cartao.cor || '#6366f1'}
-                    radius={[2, 2, 0, 0]}
+                    radius={[3, 3, 0, 0]}
                   />
                 ))
               ) : (
@@ -292,9 +451,10 @@ function Dashboard() {
         )}
       </div>
 
-      <div className="dashboard-charts" style={{ marginTop: 12 }}>
+      {/* Gráficos de Categorias e Pagamento */}
+      <div className="dashboard-charts">
         <div className="card">
-          <h3 style={{ marginBottom: 16 }}>Gastos por Categoria</h3>
+          <h3 className="dashboard-card-title" style={{ marginBottom: 16 }}>Gastos por Categoria</h3>
           {porCategoria.length > 0 ? (
             <div>
               <ResponsiveContainer width="100%" height={210}>
@@ -305,8 +465,8 @@ function Dashboard() {
                     nameKey="nome"
                     cx="50%"
                     cy="50%"
-                    innerRadius={50}
-                    outerRadius={75}
+                    innerRadius={52}
+                    outerRadius={78}
                     paddingAngle={3}
                   >
                     {porCategoria.map((entry, index) => (
@@ -318,39 +478,22 @@ function Dashboard() {
               </ResponsiveContainer>
               <div className="category-legend-list" style={{ marginTop: 12 }}>
                 {porCategoria.map((entry, index) => {
-                  const totalCat = porCategoria.reduce((sum, c) => sum + parseFloat(c.total || 0), 0);
-                  const percent = totalCat > 0 ? Math.round((entry.total / totalCat) * 100) : 0;
+                  const percent = totalCategorias > 0 ? Math.round((entry.total / totalCategorias) * 100) : 0;
                   return (
                     <div
                       key={entry.nome || index}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '6px 0',
-                        fontSize: 13,
-                        borderBottom: '1px solid var(--border-subtle)',
-                      }}
+                      className="category-legend-row"
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, overflow: 'hidden' }}>
+                      <div className="category-legend-name">
                         <span
-                          style={{
-                            width: 10,
-                            height: 10,
-                            borderRadius: '50%',
-                            background: entry.cor || COLORS[index % COLORS.length],
-                            flexShrink: 0,
-                          }}
+                          className="category-legend-dot"
+                          style={{ background: entry.cor || COLORS[index % COLORS.length] }}
                         />
-                        <span style={{ color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {entry.nome}
-                        </span>
+                        <span>{entry.nome}</span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                        <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{percent}%</span>
-                        <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                          {formatCurrency(entry.total)}
-                        </span>
+                      <div className="category-legend-values">
+                        <span className="category-legend-pct">{percent}%</span>
+                        <span className="category-legend-amount">{formatCurrency(entry.total)}</span>
                       </div>
                     </div>
                   );
@@ -367,22 +510,23 @@ function Dashboard() {
         </div>
 
         <div className="card">
-          <h3 style={{ marginBottom: 16 }}>Gastos por Tipo de Pagamento</h3>
+          <h3 className="dashboard-card-title" style={{ marginBottom: 16 }}>Gastos por Tipo de Pagamento</h3>
           {porPagamento.length > 0 ? (
-            <ResponsiveContainer width="100%" height={240}>
+            <ResponsiveContainer width="100%" height={260}>
               <BarChart
-                data={porPagamento.map(p => ({ ...p, tipo: p.tipo_pagamento || 'Outros' }))}
-                margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+                data={porPagamento.map((p) => ({ ...p, tipo: formatPagamentoLabel(p.tipo_pagamento) }))}
+                margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
               >
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                 <XAxis dataKey="tipo" stroke={axisStroke} tick={{ fontSize: 11 }} />
                 <YAxis
                   stroke={axisStroke}
-                  width={36}
+                  width={42}
                   tick={{ fontSize: 11 }}
                   tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
                 />
-                <Tooltip formatter={(value) => formatCurrency(value)} contentStyle={tooltipStyle} />
-                <Bar dataKey="total" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                <Tooltip formatter={(value) => [formatCurrency(value), 'Total']} contentStyle={tooltipStyle} />
+                <Bar dataKey="total" name="Total" fill="#3b82f6" radius={[6, 6, 0, 0]} maxBarSize={48} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -395,15 +539,24 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="card" style={{ marginTop: 12 }}>
-        <h3 style={{ marginBottom: 16 }}>Previsão Mensal</h3>
+      {/* Previsão Mensal */}
+      <div className="card dashboard-section-card">
+        <div className="dashboard-card-header" style={{ marginBottom: 12 }}>
+          <div>
+            <h3 className="dashboard-card-title">Previsão Mensal (Itens Fixos)</h3>
+            <p className="dashboard-card-subtitle">
+              Média mensal estimada por categoria com base nos seus lançamentos recorrentes
+            </p>
+          </div>
+        </div>
         {previsoesList.length > 0 ? (
           <ResponsiveContainer width="100%" height={260}>
             <BarChart
               data={previsoesList}
               layout="vertical"
-              margin={{ top: 8, right: 12, left: -10, bottom: 0 }}
+              margin={{ top: 8, right: 16, left: -4, bottom: 0 }}
             >
+              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
               <XAxis
                 type="number"
                 stroke={axisStroke}
@@ -413,13 +566,13 @@ function Dashboard() {
               <YAxis
                 type="category"
                 dataKey="categoria"
-                width={85}
+                width={90}
                 stroke={axisStroke}
                 tick={{ fontSize: 11 }}
               />
-              <Tooltip formatter={(value) => formatCurrency(value)} contentStyle={tooltipStyle} />
+              <Tooltip formatter={(value) => [formatCurrency(value), 'Média Mensal']} contentStyle={tooltipStyle} />
               <Legend wrapperStyle={{ color: isDark ? '#94a3b8' : '#64748b', fontSize: 12 }} />
-              <Bar dataKey="media_mensal" name="Média Mensal" radius={[0, 4, 4, 0]}>
+              <Bar dataKey="media_mensal" name="Média Mensal" radius={[0, 6, 6, 0]} maxBarSize={24}>
                 {previsoesList.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}

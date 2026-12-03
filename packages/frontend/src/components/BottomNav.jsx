@@ -5,6 +5,7 @@ import {
   SwapOutlined,
   CreditCardOutlined,
   CalendarOutlined,
+  BarChartOutlined,
   SettingOutlined,
 } from '@ant-design/icons';
 
@@ -13,6 +14,7 @@ const navItems = [
   { path: '/transacoes', label: 'Transações', icon: SwapOutlined },
   { path: '/cartoes', label: 'Cartões', icon: CreditCardOutlined },
   { path: '/gastosfixos', label: 'Fixos', icon: CalendarOutlined },
+  { path: '/relatorios', label: 'Relatórios', icon: BarChartOutlined },
   { path: '/configuracoes', label: 'Ajustes', icon: SettingOutlined },
 ];
 

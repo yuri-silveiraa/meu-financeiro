@@ -57,7 +57,15 @@ function Relatorios() {
     const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     return meses.map((nome, i) => {
       const mes = i + 1;
-      const transacoesMes = transacoes.filter(t => new Date(t.data).getMonth() + 1 === mes);
+      const transacoesMes = transacoes.filter((t) => {
+        if (!t.data) return false;
+        const datePart = String(t.data).split('T')[0];
+        const parts = datePart.split('-');
+        if (parts.length >= 2) {
+          return Number(parts[1]) === mes;
+        }
+        return new Date(t.data).getUTCMonth() + 1 === mes;
+      });
       const receitas = transacoesMes.filter(t => t.tipo === 'receita').reduce((sum, t) => sum + parseFloat(t.valor), 0);
       const despesas = transacoesMes.filter(t => t.tipo === 'despesa').reduce((sum, t) => sum + parseFloat(t.valor), 0);
       return { nome, receitas, despesas, saldo: receitas - despesas };
@@ -81,15 +89,30 @@ function Relatorios() {
   const totalDespesas = transacoes.filter(t => t.tipo === 'despesa').reduce((sum, t) => sum + parseFloat(t.valor), 0);
 
   return (
-    <div>
-      <h1 className="page-title">Relatórios</h1>
+    <div className="dashboard-container">
+      <div className="dashboard-topbar">
+        <div>
+          <h1 className="page-title">Relatórios Anuais</h1>
+          <p className="page-subtitle">Visão consolidada de receitas, despesas, categorias e cartões em {ano}</p>
+        </div>
 
-      <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
         <select value={ano} onChange={(e) => setAno(Number(e.target.value))} className="form-select" style={{ width: 120 }}>
           {yearOptions.map((year) => (
             <option key={year} value={year}>{year}</option>
           ))}
         </select>
+      </div>
+
+      <div className="ai-teaser-card">
+        <div>
+          <span className="ai-teaser-badge">✦ Em breve · Consultor IA</span>
+          <h3 style={{ margin: '8px 0 4px', fontSize: 15, color: 'var(--text-primary)' }}>
+            Análise Inteligente da sua Saúde Financeira
+          </h3>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Em breve você poderá gerar diagnósticos personalizados e recomendações práticas com IA com base nos seus dados.
+          </p>
+        </div>
       </div>
 
       <div className="stats-grid">

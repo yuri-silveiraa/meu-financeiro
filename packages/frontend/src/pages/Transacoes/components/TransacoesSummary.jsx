@@ -30,7 +30,7 @@ export default function TransacoesSummary() {
 
       <div className="stat-card saldo-atual">
         <div className="stat-header">
-          <span className="stat-label">Saldo atual</span>
+          <span className="stat-label">Resultado atual (período)</span>
           <span className="stat-indicator neutral">⚡</span>
         </div>
         <div className={`stat-value ${saldoAtual >= 0 ? 'positive' : 'negative'}`}>
@@ -40,7 +40,7 @@ export default function TransacoesSummary() {
 
       <div className="stat-card saldo-projetado">
         <div className="stat-header">
-          <span className="stat-label">Saldo projetado</span>
+          <span className="stat-label">Resultado projetado (período)</span>
           <span className="stat-indicator saldo">📊</span>
         </div>
         <div className={`stat-value ${saldoProjetado >= 0 ? 'positive' : 'negative'}`}>

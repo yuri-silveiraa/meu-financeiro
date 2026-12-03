@@ -10,6 +10,7 @@ import {
   LogoutOutlined,
   UserOutlined,
   CreditCardOutlined,
+  BarChartOutlined,
   SunOutlined,
   MoonOutlined,
 } from '@ant-design/icons';
@@ -20,6 +21,7 @@ import Dashboard from './pages/Dashboard';
 import Transacoes from './pages/Transacoes';
 import Cartoes from './pages/Cartoes';
 import GastosFixos from './pages/GastosFixos';
+import Relatorios from './pages/Relatorios';
 import Configuracoes from './pages/Configuracoes';
 import TermosDeUso from './pages/TermosDeUso';
 import PoliticaPrivacidade from './pages/PoliticaPrivacidade';
@@ -37,6 +39,7 @@ const menuItems = [
   { key: '/transacoes', icon: <SwapOutlined />, label: 'Transações' },
   { key: '/cartoes', icon: <CreditCardOutlined />, label: 'Cartões' },
   { key: '/gastosfixos', icon: <CalendarOutlined />, label: 'Fixos' },
+  { key: '/relatorios', icon: <BarChartOutlined />, label: 'Relatórios' },
   { key: '/configuracoes', icon: <SettingOutlined />, label: 'Ajustes' },
 ];
 
@@ -135,9 +138,8 @@ function AppLayout() {
               <Route path="/transacoes" element={<Transacoes />} />
               <Route path="/cartoes" element={<Cartoes />} />
               <Route path="/gastosfixos" element={<GastosFixos />} />
+              <Route path="/relatorios" element={<Relatorios />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
-              <Route path="/relatorios" element={<Navigate to="/" replace />} />
-              <Route path="/metas" element={<Navigate to="/" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <Footer />
