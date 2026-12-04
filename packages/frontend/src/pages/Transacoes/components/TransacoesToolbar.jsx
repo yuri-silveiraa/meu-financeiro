@@ -1,21 +1,20 @@
 import React from 'react';
-import { PlusOutlined, CheckCircleOutlined, UndoOutlined } from '@ant-design/icons';
+import { PlusOutlined } from '@ant-design/icons';
 import { useTransacoes } from '../TransacoesContext';
 
 export default function TransacoesToolbar() {
-  const {
-    openCreateModal,
-    loading,
-    filteredTransacoes,
-    hasPendentes,
-    handleToggleAllPago,
-  } = useTransacoes();
+  const { openCreateModal, loading } = useTransacoes();
 
   return (
-    <div className="transacoes-top-action">
+    <div className="page-header">
+      <div className="page-header-text">
+        <h1 className="page-title">Transações</h1>
+        <p className="page-subtitle">Acompanhe entradas, saídas e pendências do período</p>
+      </div>
+
       <button
         type="button"
-        className="btn-primary btn-nova-transacao"
+        className="btn-primary dashboard-quick-add"
         onClick={openCreateModal}
         disabled={loading}
       >

@@ -1,19 +1,30 @@
 import { Link } from 'react-router-dom';
 
 const Footer = () => (
-  <footer style={{
-    padding: '16px 24px',
-    textAlign: 'center',
-    fontSize: 12,
-    color: 'var(--text-muted)',
-    borderTop: '1px solid var(--border-color)',
-    marginTop: 'auto',
-  }}>
+  <footer
+    style={{
+      padding: '20px 24px 12px',
+      textAlign: 'center',
+      fontSize: 12,
+      color: 'var(--text-muted)',
+      borderTop: '1px solid var(--border-subtle)',
+      marginTop: 32,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      flexWrap: 'wrap',
+    }}
+  >
     <span>© {new Date().getFullYear()} Meu Financeiro</span>
-    <span style={{ margin: '0 8px' }}>·</span>
-    <Link to="/termos" style={{ color: 'var(--text-secondary)' }}>Termos de Uso</Link>
-    <span style={{ margin: '0 8px' }}>·</span>
-    <Link to="/privacidade" style={{ color: 'var(--text-secondary)' }}>Privacidade</Link>
+    <span aria-hidden="true">·</span>
+    <Link to="/termos" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
+      Termos de Uso
+    </Link>
+    <span aria-hidden="true">·</span>
+    <Link to="/privacidade" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
+      Privacidade
+    </Link>
   </footer>
 );
 

@@ -6,12 +6,22 @@
 
 .settings-row {
   align-items: center;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border-subtle);
   display: flex;
   gap: 12px;
   justify-content: space-between;
-  min-height: 48px;
-  padding: 8px 0;
+  min-height: 50px;
+  padding: 10px 4px;
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.settings-row:last-child {
+  border-bottom: none;
+}
+
+.settings-row:hover {
+  background: var(--bg-card-subtle);
 }
 
 .settings-row-main {
@@ -19,6 +29,7 @@
   display: flex;
   gap: 12px;
   min-width: 0;
+  color: var(--text-primary);
 }
 
 .settings-row-main.vertical {
@@ -28,21 +39,21 @@
 }
 
 .settings-row-description {
-  color: #6b7280;
+  color: var(--text-secondary);
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .settings-color {
-  border-radius: 4px;
+  border-radius: 50%;
   display: inline-block;
   flex: 0 0 auto;
-  height: 16px;
-  width: 16px;
+  height: 14px;
+  width: 14px;
+  box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 3px var(--border-color);
 }
 
 .settings-row-actions {
   display: flex;
   gap: 6px;
 }
-

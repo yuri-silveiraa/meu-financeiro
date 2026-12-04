@@ -13,13 +13,13 @@
 }
 
 [data-theme='dark'] .tx-card.tx-card-paid {
-  background: rgba(16, 185, 129, 0.08);
-  border-color: rgba(16, 185, 129, 0.35);
+  background: var(--bg-card);
+  border-color: var(--border-color);
 }
 
 [data-theme='dark'] .tx-card.tx-card-unpaid {
-  background: rgba(239, 68, 68, 0.08);
-  border-color: rgba(239, 68, 68, 0.35);
+  background: var(--bg-card);
+  border-color: var(--border-color);
 }
 
 [data-theme='dark'] .tx-desc {
@@ -45,31 +45,9 @@
 }
 
 [data-theme='dark'] .status-pill.is-unpaid {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.16);
   color: #f87171;
-  border-color: rgba(239, 68, 68, 0.4);
-}
-
-[data-theme='dark'] .meta-status-pill.active {
-  background: rgba(59, 130, 246, 0.2);
-  color: #60a5fa;
-  border-color: rgba(59, 130, 246, 0.35);
-}
-
-[data-theme='dark'] .meta-status-pill.completed {
-  background: rgba(34, 197, 94, 0.2);
-  color: #4ade80;
-  border-color: rgba(34, 197, 94, 0.35);
-}
-
-[data-theme='dark'] .meta-status-pill.expired {
-  background: rgba(239, 68, 68, 0.2);
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.35);
-}
-
-[data-theme='dark'] .meta-deadline-pill.expired {
-  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.32);
 }
 
 [data-theme='dark'] .btn-secondary {

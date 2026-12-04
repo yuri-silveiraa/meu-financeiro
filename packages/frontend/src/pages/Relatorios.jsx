@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from 'recharts';
-import { CreditCardOutlined } from '@ant-design/icons';
+import { CreditCardOutlined, ArrowUpOutlined, ArrowDownOutlined, WalletOutlined } from '@ant-design/icons';
 import { formatCurrency } from '../utils/currency';
 import { getMonthName, getYearOptions } from '../utils/date';
 import { api } from '../services/api';
@@ -119,21 +119,21 @@ function Relatorios() {
         <div className="stat-card receita">
           <div className="stat-header">
             <span className="stat-label">Total de Receitas ({ano})</span>
-            <span className="stat-indicator positive">↑</span>
+            <span className="stat-indicator positive"><ArrowUpOutlined /></span>
           </div>
           <div className="stat-value positive">{formatCurrency(totalReceitas)}</div>
         </div>
         <div className="stat-card despesa">
           <div className="stat-header">
             <span className="stat-label">Total de Despesas ({ano})</span>
-            <span className="stat-indicator negative">↓</span>
+            <span className="stat-indicator negative"><ArrowDownOutlined /></span>
           </div>
           <div className="stat-value negative">{formatCurrency(totalDespesas)}</div>
         </div>
         <div className="stat-card saldo">
           <div className="stat-header">
             <span className="stat-label">Saldo do Ano</span>
-            <span className="stat-indicator saldo">⚡</span>
+            <span className="stat-indicator saldo"><WalletOutlined /></span>
           </div>
           <div className={`stat-value ${totalReceitas - totalDespesas >= 0 ? 'positive' : 'negative'}`}>
             {formatCurrency(totalReceitas - totalDespesas)}

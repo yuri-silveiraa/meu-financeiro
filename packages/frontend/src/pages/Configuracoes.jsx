@@ -1,6 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  SafetyCertificateOutlined,
+  DownloadOutlined,
+  FileTextOutlined,
+  LockOutlined,
+} from '@ant-design/icons';
 import { Modal, message } from 'antd';
 import { formatCurrency } from '../utils/currency';
 import { validateRequired } from '../utils/validation';
@@ -238,9 +246,16 @@ function Configuracoes() {
    };
 
    return (
-     <div>
+     <div className="page-container">
+       <div className="page-header">
+         <div className="page-header-text">
+           <h1 className="page-title">Ajustes</h1>
+           <p className="page-subtitle">Personalize categorias, contas bancárias e controle seus dados</p>
+         </div>
+       </div>
+
        {error && (
-         <div style={{ background: '#fee2e2', color: '#dc2626', padding: '12px', borderRadius: '4px', marginBottom: '16px' }}>
+         <div className="alert-error">
            {error}
          </div>
        )}
@@ -310,8 +325,13 @@ function Configuracoes() {
               {contas.map((c) => (
                 <div key={c.id} className="settings-row">
                   <div className="settings-row-main vertical">
-                    <span>{c.nome}</span>
-                    <span className="settings-row-description">{c.banco} - {c.tipo_conta}</span>
+                    <span style={{ fontWeight: 500 }}>{c.nome}</span>
+                    <span className="settings-row-description">
+                      {[c.banco, c.tipo_conta].filter(Boolean).join(' · ')}
+                      {c.saldo_inicial !== undefined && c.saldo_inicial !== null && (
+                        <> · Saldo inicial: <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(c.saldo_inicial)}</strong></>
+                      )}
+                    </span>
                   </div>
                   <div className="settings-row-actions">
                     <button type="button" className="icon-button" aria-label="Editar conta" onClick={() => openEditarConta(c)}>
@@ -331,27 +351,35 @@ function Configuracoes() {
       </div>
 
 
-      <div className="card" style={{ marginTop: 12 }}>
-        <h3 style={{ marginBottom: 16 }}>🔒 Privacidade e Dados (LGPD)</h3>
+      <div className="card">
+        <h3 style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, fontSize: 16 }}>
+          <SafetyCertificateOutlined style={{ color: 'var(--primary)' }} />
+          Privacidade e Dados (LGPD)
+        </h3>
         <div style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
-          <p style={{ marginBottom: 16 }}>
+          <p style={{ marginBottom: 16, lineHeight: 1.6 }}>
             Conforme a Lei Geral de Proteção de Dados (LGPD), você tem direito a acessar,
-            exportar e solicitar a exclusão dos seus dados pessoais.
+            exportar e solicitar a exclusão dos seus dados pessoais a qualquer momento.
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <button className="btn-secondary" onClick={handleExportData}>
-              📥 Exportar meus dados
+            <button type="button" className="btn-secondary" onClick={handleExportData} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <DownloadOutlined /> Exportar meus dados
             </button>
-            <button className="btn-secondary" style={{ borderColor: '#ef4444', color: '#ef4444' }} onClick={handleDeleteAccount}>
-              🗑️ Excluir minha conta
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ borderColor: 'rgba(239, 68, 68, 0.45)', color: '#ef4444', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              onClick={handleDeleteAccount}
+            >
+              <DeleteOutlined /> Excluir minha conta
             </button>
           </div>
-          <div style={{ marginTop: 16, display: 'flex', gap: 12 }}>
-            <a href="/termos" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-              📄 Termos de Uso
+          <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border-subtle)', display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            <a href="/termos" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>
+              <FileTextOutlined /> Termos de Uso
             </a>
-            <a href="/privacidade" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-              🔐 Política de Privacidade
+            <a href="/privacidade" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>
+              <LockOutlined /> Política de Privacidade
             </a>
           </div>
         </div>

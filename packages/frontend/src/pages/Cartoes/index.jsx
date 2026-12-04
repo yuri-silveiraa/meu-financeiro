@@ -15,11 +15,15 @@ function CartoesContent() {
   const { cartoes, loading, handleOpenModalCartao } = useCartoes();
 
   return (
-    <div className="workspace" style={{ maxWidth: 1200, margin: '0 auto' }}>
-      <div className="transacoes-top-action">
+    <div className="workspace page-container">
+      <div className="page-header">
+        <div className="page-header-text">
+          <h1 className="page-title">Cartões de Crédito</h1>
+          <p className="page-subtitle">Gerencie limites, datas de fechamento e pagamento de faturas</p>
+        </div>
         <button
           type="button"
-          className="btn-primary btn-nova-transacao"
+          className="btn-primary dashboard-quick-add"
           onClick={() => handleOpenModalCartao()}
         >
           <PlusOutlined /> Novo Cartão
@@ -30,9 +34,10 @@ function CartoesContent() {
         <CartaoCardSkeleton count={3} />
       ) : cartoes.length === 0 ? (
         <EmptyState
+          icon={<CreditCardOutlined style={{ color: '#6366f1' }} />}
           title="Nenhum cartão cadastrado"
           description="Cadastre seu primeiro cartão de crédito para acompanhar faturas e limites em tempo real."
-          actionText="Cadastrar Cartão"
+          actionLabel="Cadastrar Cartão"
           onAction={() => handleOpenModalCartao()}
         />
       ) : (

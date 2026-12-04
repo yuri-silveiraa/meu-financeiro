@@ -63,10 +63,10 @@ export default function CreditCardItem({ cartao }) {
         <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>
           Limite Disponível
         </div>
-        <div style={{ fontSize: 22, fontWeight: 800, color: '#ffffff', textShadow: '0 2px 8px rgba(0,0,0,0.5)', marginTop: 2 }}>
+        <div style={{ fontSize: 22, fontWeight: 800, color: '#ffffff', textShadow: '0 2px 8px rgba(0,0,0,0.45)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
           {formatCurrency(cartao.limite_disponivel)}
         </div>
-        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', marginTop: 2 }}>
+        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
           de {formatCurrency(cartao.limite)} total
         </div>
       </div>

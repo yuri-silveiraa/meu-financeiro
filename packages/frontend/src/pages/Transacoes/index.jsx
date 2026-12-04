@@ -12,7 +12,7 @@ function TransacoesContent() {
   const { error } = useTransacoes();
 
   return (
-    <div className="workspace">
+    <div className="workspace page-container">
       {error && <div className="alert-error">{error}</div>}
 
       <TransacoesToolbar />

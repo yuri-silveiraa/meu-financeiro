@@ -29,6 +29,7 @@ import Footer from './components/Footer';
 import ErrorBoundary from './components/ErrorBoundary';
 import BottomNav from './components/BottomNav';
 import { AppSkeleton } from './components/Skeleton';
+import { formatCurrency } from './utils/currency';
 
 const { Header, Sider, Content } = Layout;
 
@@ -101,7 +102,9 @@ function AppLayout() {
           className="app-sidebar"
         >
           <div className="app-brand">
-            <WalletOutlined />
+            <span className="app-brand-icon">
+              <WalletOutlined />
+            </span>
             {!collapsed && <span>Meu Financeiro</span>}
           </div>
           {sidebarMenu}
@@ -113,7 +116,22 @@ function AppLayout() {
             <span className="app-header-title">{currentPageLabel}</span>
           </div>
           <div className="app-header-right">
-            <Tooltip title={isDark ? "Alternar para modo claro" : "Alternar para modo escuro (azul escuro)"}>
+            {!isMobile && typeof user?.saldo_atual === 'number' && (
+              <Tooltip title="Saldo atual acumulado — clique para ver Transações">
+                <button
+                  type="button"
+                  className="header-balance-pill"
+                  onClick={() => navigate('/transacoes')}
+                >
+                  <WalletOutlined style={{ color: 'var(--primary)' }} />
+                  <span>Saldo:</span>
+                  <span className={`header-balance-value ${user.saldo_atual >= 0 ? 'positive' : 'negative'}`}>
+                    {formatCurrency(user.saldo_atual)}
+                  </span>
+                </button>
+              </Tooltip>
+            )}
+            <Tooltip title={isDark ? "Alternar para modo claro" : "Alternar para modo escuro"}>
               <button
                 type="button"
                 className="theme-toggle-btn"

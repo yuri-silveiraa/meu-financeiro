@@ -15,6 +15,8 @@ import {
   ArrowUpOutlined,
   ArrowDownOutlined,
   CheckCircleOutlined,
+  PieChartOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { formatCurrency } from '../utils/currency';
 import { getMonthName } from '../utils/date';
@@ -444,7 +446,7 @@ function Dashboard() {
           </ResponsiveContainer>
         ) : (
           <EmptyState
-            icon="💳"
+            icon={<CreditCardOutlined style={{ color: '#6366f1' }} />}
             title="Sem faturas futuras comprometidas"
             description="Quando você fizer compras parceladas no cartão de crédito, a projeção dos próximos 6 meses aparecerá aqui."
           />
@@ -502,7 +504,7 @@ function Dashboard() {
             </div>
           ) : (
             <EmptyState
-              icon="📉"
+              icon={<PieChartOutlined style={{ color: '#3b82f6' }} />}
               title="Sem despesas no mês"
               description="Adicione transações para visualizar os gastos por categoria."
             />
@@ -531,7 +533,7 @@ function Dashboard() {
             </ResponsiveContainer>
           ) : (
             <EmptyState
-              icon="📊"
+              icon={<BarChartOutlined style={{ color: '#3b82f6' }} />}
               title="Sem dados de pagamento"
               description="Adicione transações para ver os gastos por tipo de pagamento."
             />
@@ -584,7 +586,7 @@ function Dashboard() {
           </ResponsiveContainer>
         ) : (
           <EmptyState
-            icon="📅"
+            icon={<CalendarOutlined style={{ color: '#3b82f6' }} />}
             title="Sem previsões"
             description="Adicione itens fixos para ver previsões mensais."
           />

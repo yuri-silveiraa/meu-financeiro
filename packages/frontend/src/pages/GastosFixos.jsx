@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { DeleteOutlined, EditOutlined, PlusOutlined, ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, PlusOutlined, ArrowDownOutlined, ArrowUpOutlined, WalletOutlined } from '@ant-design/icons';
 import { Modal, message } from 'antd';
 import GastoFixoCard from '../components/GastoFixoCard';
 import { formatCurrency } from '../utils/currency';
@@ -287,11 +287,15 @@ function GastosFixos() {
   const selectedCartao = cartoes.find((c) => c.id.toString() === form.cartao_id?.toString());
 
   return (
-    <div className="workspace">
+    <div className="workspace page-container">
       {error && <div className="alert-error">{error}</div>}
 
-      <div className="transacoes-top-action">
-        <button className="btn-primary btn-nova-transacao" onClick={openCreateModal} disabled={loading}>
+      <div className="page-header">
+        <div className="page-header-text">
+          <h1 className="page-title">Lançamentos Fixos</h1>
+          <p className="page-subtitle">Despesas e receitas recorrentes projetadas automaticamente nos próximos meses</p>
+        </div>
+        <button type="button" className="btn-primary dashboard-quick-add" onClick={openCreateModal} disabled={loading}>
           <PlusOutlined /> {botaoLabel[abaAtiva]}
         </button>
       </div>
@@ -319,21 +323,21 @@ function GastosFixos() {
           <div className="stat-card despesa">
             <div className="stat-header">
               <span className="stat-label">Total Despesas</span>
-              <span className="stat-indicator negative">↓</span>
+              <span className="stat-indicator negative"><ArrowDownOutlined /></span>
             </div>
             <div className="stat-value negative">{formatCurrency(totalDespesas)}</div>
           </div>
           <div className="stat-card receita">
             <div className="stat-header">
               <span className="stat-label">Total Receitas</span>
-              <span className="stat-indicator positive">↑</span>
+              <span className="stat-indicator positive"><ArrowUpOutlined /></span>
             </div>
             <div className="stat-value positive">{formatCurrency(totalReceitas)}</div>
           </div>
           <div className="stat-card saldo">
             <div className="stat-header">
               <span className="stat-label">Saldo Fixo</span>
-              <span className="stat-indicator saldo">⚡</span>
+              <span className="stat-indicator saldo"><WalletOutlined /></span>
             </div>
             <div className={`stat-value ${saldoFixo >= 0 ? 'positive' : 'negative'}`}>{formatCurrency(saldoFixo)}</div>
           </div>
