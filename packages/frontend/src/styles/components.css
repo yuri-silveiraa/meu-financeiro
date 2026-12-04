@@ -146,6 +146,9 @@
 
 .finance-summary {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "receitas-recebidas despesas-pagas saldo-atual"
+    "receitas-receber despesas-nao-pagas saldo-projetado";
 }
 
 .compact-summary {

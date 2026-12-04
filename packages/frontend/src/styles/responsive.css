@@ -42,7 +42,14 @@
     margin-bottom: 16px;
   }
 
-  .finance-summary,
+  .finance-summary {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "receitas-recebidas despesas-pagas"
+      "receitas-receber despesas-nao-pagas"
+      "saldo-atual saldo-projetado";
+  }
+
   .compact-summary {
     grid-template-columns: 1fr 1fr;
   }
