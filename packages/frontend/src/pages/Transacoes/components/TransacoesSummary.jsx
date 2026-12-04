@@ -4,10 +4,19 @@ import { StatCardSkeleton } from '../../../components/Skeleton';
 import { useTransacoes } from '../TransacoesContext';
 
 export default function TransacoesSummary() {
-  const { totalReceitas, totalDespesasPagas, saldoAtual, saldoProjetado, loading, filteredTransacoes } = useTransacoes();
+  const {
+    totalReceitas,
+    totalReceitasPendentes,
+    totalDespesasPagas,
+    totalDespesasNaoPagas,
+    saldoAtual,
+    saldoProjetado,
+    loading,
+    filteredTransacoes,
+  } = useTransacoes();
 
   if (loading && filteredTransacoes.length === 0) {
-    return <StatCardSkeleton count={4} className="stats-grid finance-summary" />;
+    return <StatCardSkeleton count={6} className="stats-grid finance-summary" />;
   }
 
   return (
@@ -28,9 +37,25 @@ export default function TransacoesSummary() {
         <div className="stat-value negative">{formatCurrency(totalDespesasPagas)}</div>
       </div>
 
+      <div className="stat-card receber">
+        <div className="stat-header">
+          <span className="stat-label">Receitas a receber</span>
+          <span className="stat-indicator" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>⏳</span>
+        </div>
+        <div className="stat-value" style={{ color: '#10b981' }}>{formatCurrency(totalReceitasPendentes)}</div>
+      </div>
+
+      <div className="stat-card pendente">
+        <div className="stat-header">
+          <span className="stat-label">Despesas não pagas</span>
+          <span className="stat-indicator" style={{ background: 'rgba(245, 158, 11, 0.16)', color: '#f59e0b' }}>⏳</span>
+        </div>
+        <div className="stat-value" style={{ color: '#f59e0b' }}>{formatCurrency(totalDespesasNaoPagas)}</div>
+      </div>
+
       <div className="stat-card saldo-atual">
         <div className="stat-header">
-          <span className="stat-label">Resultado atual (período)</span>
+          <span className="stat-label">Saldo atual</span>
           <span className="stat-indicator neutral">⚡</span>
         </div>
         <div className={`stat-value ${saldoAtual >= 0 ? 'positive' : 'negative'}`}>
@@ -40,7 +65,7 @@ export default function TransacoesSummary() {
 
       <div className="stat-card saldo-projetado">
         <div className="stat-header">
-          <span className="stat-label">Resultado projetado (período)</span>
+          <span className="stat-label">Saldo projetado</span>
           <span className="stat-indicator saldo">📊</span>
         </div>
         <div className={`stat-value ${saldoProjetado >= 0 ? 'positive' : 'negative'}`}>

@@ -8,6 +8,7 @@ import {
   pagarFaturaSchema,
 } from '../schemas/cartao.schema.js';
 import { PrismaCartoesRepository } from '../repositories/PrismaCartoesRepository.js';
+import { PrismaUsersRepository } from '../repositories/PrismaUsersRepository.js';
 import { CartoesService } from '../services/CartoesService.js';
 import { CartoesController } from '../controllers/CartoesController.js';
 
@@ -16,7 +17,8 @@ router.use(authMiddleware);
 
 // --- Composition Root: Injeção de dependências explícita ---
 const cartoesRepository = new PrismaCartoesRepository();
-const cartoesService = new CartoesService(cartoesRepository);
+const usersRepository = new PrismaUsersRepository();
+const cartoesService = new CartoesService(cartoesRepository, usersRepository);
 const cartoesController = new CartoesController(cartoesService);
 
 // Endpoints

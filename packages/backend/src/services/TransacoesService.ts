@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import type { ITransacoesRepository } from '../types/repositories/ITransacoesRepository.js';
 import type { ICartoesRepository } from '../types/repositories/ICartoesRepository.js';
+import type { IUsersRepository } from '../types/repositories/IUsersRepository.js';
 import type { ITransacoesService } from '../types/services/ITransacoesService.js';
 import type {
   TransacaoFiltersDTO,
@@ -15,7 +16,8 @@ import { AppError } from '../errors/AppError.js';
 export class TransacoesService implements ITransacoesService {
   constructor(
     private readonly repo: ITransacoesRepository,
-    private readonly cartoesRepo?: ICartoesRepository
+    private readonly cartoesRepo?: ICartoesRepository,
+    private readonly usersRepo?: IUsersRepository
   ) {}
 
   async list(userId: number, filters: TransacaoFiltersDTO): Promise<TransacaoResponseDTO[]> {
@@ -83,6 +85,10 @@ export class TransacoesService implements ITransacoesService {
           }
         }
 
+        if (data.pago) {
+          await this.usersRepo?.recalcularSaldoAtual(userId);
+        }
+
         return TransacaoMapper.toDTO(primeiraTransacao);
       } else {
         // Compra em 1x no cartão
@@ -105,6 +111,10 @@ export class TransacoesService implements ITransacoesService {
           faturaAno: faturaInfo.fatura_ano,
         });
 
+        if (data.pago) {
+          await this.usersRepo?.recalcularSaldoAtual(userId);
+        }
+
         return TransacaoMapper.toDTO(created);
       }
     }
@@ -124,6 +134,10 @@ export class TransacoesService implements ITransacoesService {
       gastoFixoId: data.gasto_fixo_id || null,
       totalParcelas: 1,
     });
+
+    if (data.pago) {
+      await this.usersRepo?.recalcularSaldoAtual(userId);
+    }
 
     return TransacaoMapper.toDTO(created);
   }
@@ -147,6 +161,8 @@ export class TransacoesService implements ITransacoesService {
       ...(data.gasto_fixo_id !== undefined ? { gastoFixoId: data.gasto_fixo_id || null } : {}),
     });
 
+    await this.usersRepo?.recalcularSaldoAtual(userId);
+
     return TransacaoMapper.toDTO(updated);
   }
 
@@ -163,9 +179,11 @@ export class TransacoesService implements ITransacoesService {
     } else {
       await this.repo.delete(id, userId);
     }
+
+    await this.usersRepo?.recalcularSaldoAtual(userId);
   }
 
-  async togglePago(id: number, userId: number): Promise<{ success: boolean; pago: boolean }> {
+  async togglePago(id: number, userId: number): Promise<{ success: boolean; pago: boolean; saldo_atual?: number }> {
     const current = await this.repo.findById(id, userId);
     if (!current) {
       throw new AppError('Transação não encontrada', 404);
@@ -173,18 +191,22 @@ export class TransacoesService implements ITransacoesService {
 
     const newPago = !current.pago;
     const resultPago = await this.repo.togglePago(id, userId, newPago);
+    const saldoAtual = await this.usersRepo?.recalcularSaldoAtual(userId);
 
     return {
       success: true,
       pago: resultPago,
+      ...(saldoAtual !== undefined ? { saldo_atual: saldoAtual } : {}),
     };
   }
 
-  async updateManyPago(ids: number[], userId: number, pago: boolean): Promise<{ success: boolean; count: number }> {
+  async updateManyPago(ids: number[], userId: number, pago: boolean): Promise<{ success: boolean; count: number; saldo_atual?: number }> {
     const count = await this.repo.updateManyPago(ids, userId, pago);
+    const saldoAtual = await this.usersRepo?.recalcularSaldoAtual(userId);
     return {
       success: true,
       count,
+      ...(saldoAtual !== undefined ? { saldo_atual: saldoAtual } : {}),
     };
   }
 }

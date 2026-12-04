@@ -20,7 +20,7 @@ describe('EstatisticasService', () => {
     service = new EstatisticasService(mockRepo);
   });
 
-  it('calcula estatísticas mensais e consolida saldo acumulado e projeções', async () => {
+  it('calcula estatísticas mensais e consolida saldo atual do usuário e projeções', async () => {
     vi.mocked(mockRepo.getReceitasDespesas).mockResolvedValue({
       receitasTotal: 6000,
       receitasRecebidasTotal: 5200,
@@ -28,11 +28,7 @@ describe('EstatisticasService', () => {
       despesasTotal: 4000,
       despesasPagasTotal: 3500,
       despesasNaoPagasTotal: 500,
-      saldoInicialContas: 1000,
-      receitasAcumuladasPagas: 15200,
-      receitasAcumuladasTotal: 16000,
-      despesasAcumuladasPagas: 13500,
-      despesasAcumuladasTotal: 14000,
+      userSaldoAtual: 2700,
     });
     vi.mocked(mockRepo.getPorCategoria).mockResolvedValue([
       { nome: 'Moradia', cor: '#3b82f6', total: 2000 },
@@ -60,10 +56,10 @@ describe('EstatisticasService', () => {
     expect(result.despesas).toBe(4000);
     expect(result.despesasPagas).toBe(3500);
     expect(result.despesasNaoPagas).toBe(500);
-    // Saldo Atual = 1000 (inicial) + 15200 (recebidas) - 13500 (pagas) = 2700
+    // Saldo Atual persistido no usuário = 2700
     expect(result.saldoAtual).toBe(2700);
     expect(result.saldo).toBe(2700);
-    // Saldo Projetado = 1000 (inicial) + 16000 (todas receitas) - 14000 (todas despesas) = 3000
+    // Saldo Projetado = 2700 (saldoAtual) + 800 (a receber) - 500 (não pagas) = 3000
     expect(result.saldoProjetado).toBe(3000);
     expect(result.saldoMes).toBe(2000);
     expect(result.limitesCartoes.limiteDisponivel).toBe(4000);

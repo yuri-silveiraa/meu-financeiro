@@ -33,15 +33,11 @@ export class EstatisticaMapper {
     const despesasPagas = round2(summary.despesasPagasTotal);
     const despesasNaoPagas = round2(summary.despesasNaoPagasTotal);
 
-    // Saldo Atual (acumulado até o mês selecionado): saldo inicial das contas + receitas recebidas (pago=true) - despesas pagas (pago=true)
-    const saldoAtual = round2(
-      summary.saldoInicialContas + summary.receitasAcumuladasPagas - summary.despesasAcumuladasPagas
-    );
+    // Saldo Atual persistido no usuário (carrega continuamente entre todos os meses)
+    const saldoAtual = round2(summary.userSaldoAtual);
 
-    // Saldo Projetado (acumulado até o mês selecionado): saldo inicial das contas + todas as receitas - todas as despesas
-    const saldoProjetado = round2(
-      summary.saldoInicialContas + summary.receitasAcumuladasTotal - summary.despesasAcumuladasTotal
-    );
+    // Saldo Projetado = saldo atual do usuário + receitas a receber do mês - despesas não pagas do mês
+    const saldoProjetado = round2(saldoAtual + receitasAReceber - despesasNaoPagas);
 
     const saldoMes = round2(receitas - despesas);
     const saldo = saldoAtual;

@@ -3,6 +3,7 @@ export interface AuthUserDTO {
   email: string;
   name: string | null;
   avatar_url: string | null;
+  saldo_atual: number;
 }
 
 export interface AuthResponseDTO {

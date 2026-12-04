@@ -14,6 +14,7 @@ model User {
   email             String    @unique
   name              String?
   avatarUrl         String?   @map("avatar_url")
+  saldoAtual        Decimal   @default(0) @map("saldo_atual") @db.Decimal(12, 2)
   consentAcceptedAt DateTime? @map("consent_accepted_at") @db.Timestamptz
   consentIp         String?   @map("consent_ip")
   createdAt         DateTime? @default(now()) @map("created_at") @db.Timestamptz

@@ -2,12 +2,14 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useLocation } from 'react-router-dom';
 import { Modal, message } from 'antd';
 import { api } from '../../services/api';
+import { useAuth } from '../../contexts/AuthContext';
 import { validateTransacao } from '../../utils/validation';
 import { initialForm, initialFilters, formatInputDate } from './constants';
 
 const TransacoesContext = createContext(null);
 
 export function TransacoesProvider({ children }) {
+  const { user, refreshUser, updateUserSaldo } = useAuth();
   const [transacoes, setTransacoes] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [contas, setContas] = useState([]);
@@ -46,6 +48,7 @@ export function TransacoesProvider({ children }) {
         api.getCategorias(),
         api.getContas(),
         api.getCartoes(),
+        refreshUser(),
       ]);
       setTransacoes(t);
       setCategorias(c);
@@ -67,10 +70,22 @@ export function TransacoesProvider({ children }) {
 
   const handleTogglePago = useCallback(
     async (id) => {
+      const targetTx = transacoes.find((t) => t.id === id);
+      const saldoAnterior = Number(user?.saldo_atual ?? 0);
+
       // 1. Atualização otimista imediata para não perder a posição do scroll nem piscar a tela
       setTransacoes((prev) =>
         prev.map((t) => (t.id === id ? { ...t, pago: !t.pago } : t))
       );
+
+      if (targetTx) {
+        const valor = parseFloat(targetTx.valor) || 0;
+        const novoPago = !targetTx.pago;
+        const delta = targetTx.tipo === 'receita'
+          ? (novoPago ? valor : -valor)
+          : (novoPago ? -valor : valor);
+        updateUserSaldo(Math.round((saldoAnterior + delta) * 100) / 100);
+      }
 
       try {
         const res = await api.togglePago(id);
@@ -79,16 +94,22 @@ export function TransacoesProvider({ children }) {
             prev.map((t) => (t.id === id ? { ...t, pago: res.pago } : t))
           );
         }
+        if (res && typeof res.saldo_atual === 'number') {
+          updateUserSaldo(res.saldo_atual);
+        } else {
+          refreshUser();
+        }
       } catch (err) {
         console.error('Erro ao alterar status:', err);
         message.error('Erro ao alterar status de pagamento');
-        // Rollback do status em caso de falha
+        // Rollback do status e saldo em caso de falha
         setTransacoes((prev) =>
           prev.map((t) => (t.id === id ? { ...t, pago: !t.pago } : t))
         );
+        updateUserSaldo(saldoAnterior);
       }
     },
-    []
+    [transacoes, user?.saldo_atual, updateUserSaldo, refreshUser]
   );
 
   const handleEdit = useCallback((transacao) => {
@@ -316,8 +337,8 @@ export function TransacoesProvider({ children }) {
     [transacoes]
   );
 
-  const saldoAtual = totalReceitas - totalDespesasPagas;
-  const saldoProjetado = (totalReceitas + totalReceitasPendentes) - (totalDespesasPagas + totalDespesasNaoPagas);
+  const saldoAtual = Number(user?.saldo_atual ?? 0);
+  const saldoProjetado = Math.round((saldoAtual + totalReceitasPendentes - totalDespesasNaoPagas) * 100) / 100;
 
   const pendentesCount = useMemo(
     () => filteredTransacoes.filter((t) => !t.pago).length,
@@ -342,7 +363,12 @@ export function TransacoesProvider({ children }) {
           );
 
           try {
-            await api.togglePagoLote(idsToUpdate, true);
+            const res = await api.togglePagoLote(idsToUpdate, true);
+            if (res && typeof res.saldo_atual === 'number') {
+              updateUserSaldo(res.saldo_atual);
+            } else {
+              refreshUser();
+            }
             message.success('Todas as transações foram marcadas como pagas/recebidas');
           } catch (err) {
             console.error('Erro ao marcar lote:', err);
@@ -350,6 +376,7 @@ export function TransacoesProvider({ children }) {
             setTransacoes((prev) =>
               prev.map((t) => (idsToUpdate.includes(t.id) ? { ...t, pago: false } : t))
             );
+            refreshUser();
           }
         },
       });
@@ -367,7 +394,12 @@ export function TransacoesProvider({ children }) {
           );
 
           try {
-            await api.togglePagoLote(idsToUpdate, false);
+            const res = await api.togglePagoLote(idsToUpdate, false);
+            if (res && typeof res.saldo_atual === 'number') {
+              updateUserSaldo(res.saldo_atual);
+            } else {
+              refreshUser();
+            }
             message.success('Todas as transações foram marcadas como pendentes');
           } catch (err) {
             console.error('Erro ao desmarcar lote:', err);
@@ -375,11 +407,12 @@ export function TransacoesProvider({ children }) {
             setTransacoes((prev) =>
               prev.map((t) => (idsToUpdate.includes(t.id) ? { ...t, pago: true } : t))
             );
+            refreshUser();
           }
         },
       });
     }
-  }, [filteredTransacoes, hasPendentes, pendentesCount]);
+  }, [filteredTransacoes, hasPendentes, pendentesCount, updateUserSaldo, refreshUser]);
 
   const value = {
     transacoes,

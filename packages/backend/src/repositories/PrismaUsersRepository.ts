@@ -71,6 +71,35 @@ export class PrismaUsersRepository implements IUsersRepository {
     }
   }
 
+  async recalcularSaldoAtual(userId: number): Promise<number> {
+    const [contasAgg, receitasPagasAgg, despesasPagasAgg] = await Promise.all([
+      prisma.conta.aggregate({
+        where: { userId },
+        _sum: { saldoInicial: true },
+      }),
+      prisma.transacao.aggregate({
+        where: { userId, tipo: 'receita', pago: true },
+        _sum: { valor: true },
+      }),
+      prisma.transacao.aggregate({
+        where: { userId, tipo: 'despesa', pago: true },
+        _sum: { valor: true },
+      }),
+    ]);
+
+    const saldoInicial = contasAgg._sum.saldoInicial ? Number(contasAgg._sum.saldoInicial) : 0;
+    const receitasPagas = receitasPagasAgg._sum.valor ? Number(receitasPagasAgg._sum.valor) : 0;
+    const despesasPagas = despesasPagasAgg._sum.valor ? Number(despesasPagasAgg._sum.valor) : 0;
+    const saldoAtual = Math.round((saldoInicial + receitasPagas - despesasPagas) * 100) / 100;
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { saldoAtual },
+    });
+
+    return saldoAtual;
+  }
+
   async deleteUser(id: number): Promise<void> {
     await prisma.user.delete({
       where: { id },

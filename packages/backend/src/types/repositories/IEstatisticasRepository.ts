@@ -5,11 +5,7 @@ export interface ReceitasDespesasSummary {
   despesasTotal: number;
   despesasPagasTotal: number;
   despesasNaoPagasTotal: number;
-  saldoInicialContas: number;
-  receitasAcumuladasPagas: number;
-  receitasAcumuladasTotal: number;
-  despesasAcumuladasPagas: number;
-  despesasAcumuladasTotal: number;
+  userSaldoAtual: number;
 }
 
 export interface CategoriaAgregada {

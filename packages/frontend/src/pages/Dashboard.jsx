@@ -225,7 +225,7 @@ function Dashboard() {
         <div className="stat-card hero-card hero-saldo-atual">
           <div className="stat-header">
             <div className="hero-title-group">
-              <span className="stat-label">Saldo Atual</span>
+              <span className="stat-label">Saldo atual</span>
               <span className="hero-badge realized">Acumulado</span>
             </div>
             <span className="stat-indicator saldo">
@@ -236,14 +236,14 @@ function Dashboard() {
             {formatCurrency(estatisticas.saldoAtual)}
           </div>
           <div className="stat-note">
-            Saldo inicial + recebido − pago até {getMonthName(mes - 1)}/{ano}
+            Saldo acumulado em conta (recebido − pago)
           </div>
         </div>
 
         <div className="stat-card hero-card hero-saldo-projetado">
           <div className="stat-header">
             <div className="hero-title-group">
-              <span className="stat-label">Saldo Projetado</span>
+              <span className="stat-label">Saldo projetado</span>
               <span className="hero-badge projected">Com pendentes</span>
             </div>
             <span className="stat-indicator neutral" style={{ background: 'rgba(99, 102, 241, 0.16)', color: '#818cf8' }}>

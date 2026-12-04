@@ -1,4 +1,5 @@
 import type { IContasRepository } from '../types/repositories/IContasRepository.js';
+import type { IUsersRepository } from '../types/repositories/IUsersRepository.js';
 import type { IContasService } from '../types/services/IContasService.js';
 import type {
   CreateContaDTO,
@@ -9,7 +10,10 @@ import { ContaMapper } from '../mappers/ContaMapper.js';
 import { AppError } from '../errors/AppError.js';
 
 export class ContasService implements IContasService {
-  constructor(private readonly repo: IContasRepository) {}
+  constructor(
+    private readonly repo: IContasRepository,
+    private readonly usersRepo?: IUsersRepository
+  ) {}
 
   async list(userId: number): Promise<ContaResponseDTO[]> {
     const contas = await this.repo.findByUserId(userId);
@@ -24,6 +28,7 @@ export class ContasService implements IContasService {
       tipoConta: data.tipo_conta?.trim() || 'corrente',
       saldoInicial: data.saldo_inicial ?? 0,
     });
+    await this.usersRepo?.recalcularSaldoAtual(userId);
     return ContaMapper.toDTO(created);
   }
 
@@ -40,6 +45,7 @@ export class ContasService implements IContasService {
       ...(data.saldo_inicial !== undefined ? { saldoInicial: data.saldo_inicial } : {}),
     });
 
+    await this.usersRepo?.recalcularSaldoAtual(userId);
     return ContaMapper.toDTO(updated);
   }
 
@@ -49,5 +55,6 @@ export class ContasService implements IContasService {
       throw new AppError('Conta não encontrada', 404);
     }
     await this.repo.delete(id, userId);
+    await this.usersRepo?.recalcularSaldoAtual(userId);
   }
 }

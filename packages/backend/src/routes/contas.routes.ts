@@ -4,6 +4,7 @@ import { validate } from '../middlewares/validate.middleware.js';
 import { asyncHandler } from '../middlewares/asyncHandler.js';
 import { createContaSchema, updateContaSchema } from '../schemas/conta.schema.js';
 import { PrismaContasRepository } from '../repositories/PrismaContasRepository.js';
+import { PrismaUsersRepository } from '../repositories/PrismaUsersRepository.js';
 import { ContasService } from '../services/ContasService.js';
 import { ContasController } from '../controllers/ContasController.js';
 
@@ -12,7 +13,8 @@ router.use(authMiddleware);
 
 // --- Composition Root: Injeção de dependências explícita ---
 const contasRepository = new PrismaContasRepository();
-const contasService = new ContasService(contasRepository);
+const usersRepository = new PrismaUsersRepository();
+const contasService = new ContasService(contasRepository, usersRepository);
 const contasController = new ContasController(contasService);
 
 // Endpoints

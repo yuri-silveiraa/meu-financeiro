@@ -16,5 +16,6 @@ export interface IUsersRepository {
   create(data: CreateUserData): Promise<User>;
   updateConsent(id: number, consentIp: string): Promise<void>;
   createDefaultCategories(userId: number): Promise<void>;
+  recalcularSaldoAtual(userId: number): Promise<number>;
   deleteUser(id: number): Promise<void>;
 }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -38,8 +38,28 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const refreshUser = useCallback(async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return null;
+    try {
+      const data = await api.getMe();
+      if (data?.user) {
+        setUser(data.user);
+        return data.user;
+      }
+    } catch (_err) {
+      // ignora silenciosamente; erros 401 já são tratados em api.js
+    }
+    return null;
+  }, []);
+
+  const updateUserSaldo = useCallback((saldoAtual) => {
+    if (typeof saldoAtual !== 'number' || Number.isNaN(saldoAtual)) return;
+    setUser((prev) => (prev ? { ...prev, saldo_atual: saldoAtual } : prev));
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginWithToken, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithToken, logout, refreshUser, updateUserSaldo }}>
 
       {children}
     </AuthContext.Provider>

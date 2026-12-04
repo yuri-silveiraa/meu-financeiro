@@ -8,6 +8,7 @@ export class UserMapper {
       email: user.email,
       name: user.name,
       avatar_url: user.avatarUrl,
+      saldo_atual: Number(user.saldoAtual ?? 0),
     };
   }
 }

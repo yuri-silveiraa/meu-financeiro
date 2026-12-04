@@ -10,6 +10,7 @@ import {
 } from '../schemas/transacao.schema.js';
 import { PrismaTransacoesRepository } from '../repositories/PrismaTransacoesRepository.js';
 import { PrismaCartoesRepository } from '../repositories/PrismaCartoesRepository.js';
+import { PrismaUsersRepository } from '../repositories/PrismaUsersRepository.js';
 import { TransacoesService } from '../services/TransacoesService.js';
 import { TransacoesController } from '../controllers/TransacoesController.js';
 
@@ -19,7 +20,8 @@ router.use(authMiddleware);
 // --- Composition Root: Injeção de dependências explícita ---
 const transacoesRepository = new PrismaTransacoesRepository();
 const cartoesRepository = new PrismaCartoesRepository();
-const transacoesService = new TransacoesService(transacoesRepository, cartoesRepository);
+const usersRepository = new PrismaUsersRepository();
+const transacoesService = new TransacoesService(transacoesRepository, cartoesRepository, usersRepository);
 const transacoesController = new TransacoesController(transacoesService);
 
 // Endpoints

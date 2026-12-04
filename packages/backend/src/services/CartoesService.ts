@@ -1,4 +1,5 @@
 import type { ICartoesRepository } from '../types/repositories/ICartoesRepository.js';
+import type { IUsersRepository } from '../types/repositories/IUsersRepository.js';
 import type { ICartoesService } from '../types/services/ICartoesService.js';
 import type {
   CreateCartaoDTO,
@@ -12,7 +13,10 @@ import { CartaoMapper } from '../mappers/CartaoMapper.js';
 import { AppError } from '../errors/AppError.js';
 
 export class CartoesService implements ICartoesService {
-  constructor(private readonly repo: ICartoesRepository) {}
+  constructor(
+    private readonly repo: ICartoesRepository,
+    private readonly usersRepo?: IUsersRepository
+  ) {}
 
   async list(userId: number): Promise<CartaoResponseDTO[]> {
     const cartoes = await this.repo.findByUserId(userId);
@@ -125,6 +129,7 @@ export class CartoesService implements ICartoesService {
 
     const contaId = data.conta_id !== undefined ? data.conta_id : cartao.contaPadraoId;
     const pagasCount = await this.repo.pagarFatura(cartaoId, userId, ano, mes, contaId);
+    await this.usersRepo?.recalcularSaldoAtual(userId);
 
     return {
       success: true,
